@@ -12,7 +12,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { layoutDiagram, parseMermaid } from './diagram.ts';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.1';
 const PORT = Number(process.env.BRIDGE_PORT || 47615);
 const HOST = '127.0.0.1';
 let WRITE_MODE = process.argv.includes('--write') || process.env.BRIDGE_WRITE === '1'; // runtime-toggleable via POST /control/mode

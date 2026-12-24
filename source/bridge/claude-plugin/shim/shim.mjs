@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const SHIM_VERSION = '0.4.0';
+const SHIM_VERSION = '0.4.1';
 const STATE = join(homedir(), 'Library', 'Application Support', 'FigmaBridge');
 const CONFIG = join(STATE, 'bridge.json');
 const TOOLS_CACHE = join(STATE, 'tools-cache.json');

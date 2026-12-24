@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "figma-bridge",
   "display_name": "Figma Bridge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Connects Claude to the open Figma file through the local Figma Bridge app (launches it if needed).",
   "long_description": "Local, personal-use bridge between Claude and the file open in Figma desktop. Requires the Figma Bridge menu-bar app and the Figma Bridge development plugin running in Figma. Tools: read the design (metadata, design context, variables, screenshots), export and import assets, and (when write mode is on in the app) edit the file with the Plugin API.",
   "author": { "name": "Figma Bridge (personal project)" },
