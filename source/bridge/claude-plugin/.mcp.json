@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "figma-bridge": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/shim/shim.mjs"]
+    }
+  }
+}

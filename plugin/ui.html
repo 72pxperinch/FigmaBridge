@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figma Bridge</title>
+<style>
+  /* Figma injects --figma-color-* when showUI({themeColors:true}); the fallbacks are for previewing in a browser. */
+  :root {
+    --bg: var(--figma-color-bg, #ffffff);
+    --bg2: var(--figma-color-bg-secondary, #f5f5f5);
+    --bg3: var(--figma-color-bg-tertiary, #ebebeb);
+    --text: var(--figma-color-text, #1e1e1e);
+    --text2: var(--figma-color-text-secondary, #6b6b6b);
+    --text3: var(--figma-color-text-tertiary, #9a9a9a);
+    --border: var(--figma-color-border, #e3e3e3);
+    --brand: var(--figma-color-bg-brand, #0d99ff);
+    --ok: #1fb97d; --warn: #f5a524; --bad: #f2555a; --write: #8b5cf6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-figma]) { --bg: #2c2c2c; --bg2: #383838; --bg3: #444; --text: #fff; --text2: #b3b3b3; --text3: #8a8a8a; --border: #444; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 12px/1.4 Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
+  #app { padding: 14px 14px 10px; }
+
+  .head { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 34px; height: 34px; flex: none; border-radius: 9px; background: linear-gradient(145deg, #2d2a8f 0%, #6a3df0 60%, #b25cf5 100%); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 1px 2px rgba(0,0,0,.18); }
+  .titles { min-width: 0; flex: 1; }
+  .title { font-weight: 650; font-size: 13px; letter-spacing: -.1px; }
+  .sub { color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px; border-radius: 999px; font-weight: 550; font-size: 11px; background: var(--bg2); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex: none; }
+  .ok .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(31,185,125,.5); animation: ping 2.4s ease-out infinite; }
+  .warn .dot { background: var(--warn); animation: blink 1.2s ease-in-out infinite; }
+  .bad .dot { background: var(--bad); }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(31,185,125,.45); } 70%,100% { box-shadow: 0 0 0 6px rgba(31,185,125,0); } }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .card { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .row .k { color: var(--text2); width: 52px; flex: none; }
+  .row .v { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; font-weight: 550; font-size: 11px; }
+  .chip.ro { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text2); }
+  .chip.rw { background: color-mix(in srgb, var(--write) 16%, transparent); color: var(--write); }
+  .busy { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--brand); border-right-color: transparent; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; }
+  .muted { color: var(--text3); }
+  .row.top { align-items: flex-start; }
+  .v.col { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .v.col .line { display: flex; align-items: center; gap: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+
+  .hint { margin: 10px 2px 0; color: var(--text2); }
+  .hint b { color: var(--text); font-weight: 600; }
+
+  .pair { margin-top: 12px; }
+  .pair label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .pair input { width: 100%; height: 30px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 11px ui-monospace, "SF Mono", Menlo, monospace; outline: none; user-select: text; }
+  .pair input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent); }
+  .pair .help { margin-top: 6px; color: var(--text2); }
+
+  .foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 8px; color: var(--text2); }
+  .foot button { all: unset; cursor: pointer; color: var(--text2); font-size: 11px; padding: 2px 0; }
+  .foot button:hover { color: var(--text); text-decoration: underline; }
+  .foot .ver { margin-left: auto; color: var(--text3); font-size: 10px; }
+  #log { display: none; margin-top: 6px; height: 74px; overflow: auto; padding: 7px 9px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); font: 10px/1.45 ui-monospace, "SF Mono", Menlo, monospace; user-select: text; white-space: pre-wrap; }
+  #log.open { display: block; }
+  [hidden] { display: none !important; }
+</style>
+
+<div id="app">
+  <div class="head">
+    <div class="mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 18h18" stroke-width="2.2"/>
+        <path d="M7.5 18V7M16.5 18V7" stroke-width="2.4"/>
+        <path d="M3.6 17.2C5.2 13 6.4 9.4 7.5 7c1.4 4.2 3 5.4 4.5 5.4S15.1 11.2 16.5 7c1.1 2.4 2.3 6 3.9 10.2" stroke-width="1.7"/>
+        <path d="M10 12.4V18M12 12.6V18M14 12.4V18" stroke-width="1.1" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <div class="title">Figma Bridge</div>
+      <div class="sub" id="sub">Starting…</div>
+    </div>
+    <span class="pill warn" id="pill"><span class="dot"></span><span id="pillText">Connecting</span></span>
+  </div>
+
+  <!-- Shown once: pairing -->
+  <div class="pair" id="pair" hidden>
+    <label for="token">Pair with the Figma Bridge app</label>
+    <input id="token" placeholder="Paste pairing token" spellcheck="false" autocomplete="off">
+    <div class="help">Menu bar icon › <b>Connect an AI client</b> › <b>Copy bearer token</b>. You only do this once.</div>
+  </div>
+
+  <!-- Shown when paired -->
+  <div class="card" id="card" hidden>
+    <div class="row"><span class="k">Mode</span><span class="v"><span class="chip ro" id="mode">Read-only</span></span></div>
+    <div class="row top"><span class="k">Activity</span><span class="v col" id="activity"><span class="muted">Waiting for an AI client…</span></span></div>
+  </div>
+  <div class="hint" id="hint" hidden></div>
+
+  <div class="foot">
+    <button id="logBtn">Details</button>
+    <button id="repairBtn" hidden>Re-pair</button>
+    <span class="ver" id="ver"></span>
+  </div>
+  <div id="log"></div>
+</div>
+
+<script>
+  // UI iframe: has network but no scene access. It is the WebSocket client; the plugin main thread does the Figma work.
+  const PORT = 47615, HOST = 'localhost';
+  const $ = (id) => document.getElementById(id);
+  const S = { token: null, file: '', ws: null, state: 'connecting', everConnected: false, failures: 0, tries: 0, writeMode: false, version: '',
+              calls: 0, last: null /* {cmd, t, ms, running, error} */, hb: null, demo: new URLSearchParams(location.search).get('demo') };
+
+  const LABELS = { get_metadata: 'Reading layers', get_design_context: 'Reading design details', get_variable_defs: 'Reading variables', get_figjam: 'Reading FigJam board',
+    get_screenshot: 'Taking a screenshot', use_figma: 'Running code', selection: 'Reading selection', export_nodes: 'Exporting assets', place_image: 'Placing an image',
+    place_svg: 'Placing an SVG', checkpoint: 'Saving a checkpoint', rollback: 'Restoring a checkpoint', list_checkpoints: 'Listing checkpoints', ping: 'Checking status' };
+
+  const logEl = $('log');
+  function log(s) { logEl.textContent = `${new Date().toLocaleTimeString()}  ${s}\n` + logEl.textContent; }
+  const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 5 ? 'just now' : s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : Math.floor(s / 3600) + 'h ago'; };
+
+  function render() {
+    const connected = S.state === 'connected';
+    const unpaired = !S.token;
+    const pill = $('pill');
+    pill.className = 'pill ' + (connected ? 'ok' : unpaired ? '' : S.state === 'failed' ? 'bad' : 'warn');
+    $('pillText').textContent = connected ? 'Connected' : unpaired ? 'Not paired' : S.state === 'failed' ? 'Can’t connect' : S.everConnected ? 'Reconnecting' : 'Connecting';
+    $('sub').textContent = connected ? (S.file || 'Open file') : unpaired ? 'One-time setup' : S.file || 'Waiting for the app';
+
+    $('pair').hidden = !(unpaired || S.repair);
+    $('card').hidden = !(connected && !S.repair);
+    $('repairBtn').hidden = unpaired;
+    $('ver').textContent = S.version ? 'v' + S.version : '';
+
+    const hint = $('hint');
+    if (!connected && !unpaired && !S.repair) {
+      hint.hidden = false;
+      hint.innerHTML = S.state === 'failed'
+        ? 'Check that the <b>Figma Bridge</b> app is running (menu bar), or <b>Re-pair</b> if you reset it.'
+        : 'Looking for the <b>Figma Bridge</b> app… start it from the menu bar.';
+    } else hint.hidden = true;
+
+    const m = $('mode');
+    m.className = 'chip ' + (S.writeMode ? 'rw' : 'ro');
+    m.textContent = S.writeMode ? 'Write enabled' : 'Read-only';
+
+    const a = $('activity');
+    const calls = S.calls ? S.calls + (S.calls === 1 ? ' call' : ' calls') + ' this session' : '';
+    if (!S.last) a.innerHTML = '<span class="line muted">Waiting for an AI client…</span>';
+    else if (S.last.running) a.innerHTML = `<span class="line"><span class="busy"></span><span>${LABELS[S.last.cmd] || S.last.cmd}…</span></span><span class="small">${calls}</span>`;
+    else a.innerHTML = `<span class="line">${S.last.error ? '⚠ ' : ''}${LABELS[S.last.cmd] || S.last.cmd}</span><span class="small">${ago(S.last.t)} · ${calls}</span>`;
+    fit();
+  }
+  function fit() { parent.postMessage({ pluginMessage: { type: 'resize', h: Math.ceil(document.getElementById('app').getBoundingClientRect().height) + 2 } }, '*'); }
+  setInterval(() => { if (S.last && !S.last.running) render(); }, 5000);
+
+  // ---- messages from the plugin main thread ----
+  window.onmessage = (e) => {
+    const m = e.data && e.data.pluginMessage; if (!m) return;
+    if (m.type === 'init') { document.documentElement.dataset.figma = '1'; S.token = m.token; S.file = m.fileName; if (S.token) connect(); render(); }
+    else if (m.type === 'result') {
+      if (S.last && S.last.callId === m.callId) { S.last.running = false; S.last.ms = Date.now() - S.last.t; S.last.t = Date.now(); S.last.error = !m.ok; }
+      if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m));
+      render();
+    }
+  };
+
+  $('token').addEventListener('change', (e) => {
+    const t = e.target.value.trim(); if (!t) return;
+    S.token = t; S.repair = false; S.failures = 0; S.tries = 0; e.target.value = '';
+    parent.postMessage({ pluginMessage: { type: 'save-token', token: t } }, '*');
+    connect(); render();
+  });
+  $('repairBtn').onclick = () => { S.repair = !S.repair; render(); if (S.repair) $('token').focus(); };
+  $('logBtn').onclick = () => { logEl.classList.toggle('open'); $('logBtn').textContent = logEl.classList.contains('open') ? 'Hide details' : 'Details'; fit(); };
+
+  // ---- connection ----
+  function connect() {
+    if (!S.token || S.demo) return;
+    clearTimeout(S.retryT);
+    S.state = S.everConnected ? 'reconnecting' : 'connecting';
+    let ws;
+    try { ws = new WebSocket(`ws://${HOST}:${PORT}/plugin?token=${encodeURIComponent(S.token)}`); } catch (err) { log('socket error: ' + err); return retry(); }
+    S.ws = ws;
+    ws.onopen = () => {
+      S.state = 'connected'; S.everConnected = true; S.failures = 0; S.tries = 0; log('connected');
+      ws.send(JSON.stringify({ type: 'hello', fileName: S.file }));
+      clearInterval(S.hb); S.hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ type: 'heartbeat', t: Date.now() })), 15000);
+      render();
+    };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === 'welcome') { S.writeMode = !!m.writeMode; S.version = m.version || ''; render(); }
+      else if (m.type === 'mode') { S.writeMode = !!m.writeMode; log('write mode ' + (m.writeMode ? 'on' : 'off')); render(); }
+      else if (m.type === 'call') {
+        S.calls++; S.last = { cmd: m.cmd, callId: m.callId, t: Date.now(), running: true };
+        render(); parent.postMessage({ pluginMessage: m }, '*');
+      }
+    };
+    ws.onclose = (e) => {
+      clearInterval(S.hb); log('closed ' + e.code);
+      if (S.state === 'connected') { S.state = 'reconnecting'; } else { S.failures++; if (!S.everConnected && S.failures >= 3) S.state = 'failed'; }
+      render(); retry();
+    };
+    ws.onerror = () => log('connection error');
+  }
+  function retry() { S.tries++; S.retryT = setTimeout(connect, Math.min(800 * S.tries, 8000)); }
+
+  // ---- demo states for design review in a browser: ?demo=connected|write|busy|connecting|failed|unpaired|repair ----
+  if (S.demo) {
+    const d = S.demo; S.file = 'Scratch · Page 1'; S.version = '0.3.0'; S.token = d === 'unpaired' ? null : 'demo';
+    S.state = d === 'connecting' || d === 'unpaired' ? 'connecting' : d === 'failed' ? 'failed' : 'connected'; S.everConnected = d === 'reconnecting';
+    S.writeMode = d === 'write' || d === 'busy'; S.repair = d === 'repair';
+    if (['connected', 'write', 'busy', 'repair'].includes(d)) { S.calls = 14; S.last = { cmd: d === 'write' ? 'use_figma' : 'get_design_context', t: Date.now() - 12000, running: d === 'busy' }; }
+    if (d === 'busy') S.last.cmd = 'get_screenshot';
+    render();
+  } else { render(); }
+</script>

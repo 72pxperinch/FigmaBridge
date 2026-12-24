@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -d \"$HOME/Applications/FigmaBridge.app\" ] && ! curl -sf -m 1 http://localhost:47615/health >/dev/null 2>&1; then open -g \"$HOME/Applications/FigmaBridge.app\"; fi; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

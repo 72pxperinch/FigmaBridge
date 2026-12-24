@@ -1,0 +1,7 @@
+{
+  "name": "figma-bridge",
+  "version": "0.4.0",
+  "description": "Work with the Figma file you have open: read designs, export assets, and (in write mode) edit via the Plugin API. Launches the local Figma Bridge app on demand.",
+  "author": { "name": "Figma Bridge (personal project)" },
+  "keywords": ["figma", "design", "mcp"]
+}

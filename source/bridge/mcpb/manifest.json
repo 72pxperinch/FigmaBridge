@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "figma-bridge",
+  "display_name": "Figma Bridge",
+  "version": "0.4.0",
+  "description": "Connects Claude to the open Figma file through the local Figma Bridge app (launches it if needed).",
+  "long_description": "Local, personal-use bridge between Claude and the file open in Figma desktop. Requires the Figma Bridge menu-bar app and the Figma Bridge development plugin running in Figma. Tools: read the design (metadata, design context, variables, screenshots), export and import assets, and (when write mode is on in the app) edit the file with the Plugin API.",
+  "author": { "name": "Figma Bridge (personal project)" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/shim.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/shim.mjs"]
+    }
+  },
+  "tools": [
+    { "name": "bridge_status", "description": "Is the Figma plugin connected; which file; write mode" },
+    { "name": "get_metadata", "description": "Node tree of the open file" },
+    { "name": "get_design_context", "description": "Structured layout/style details for a node" },
+    { "name": "get_variable_defs", "description": "Variables and styles" },
+    { "name": "get_screenshot", "description": "PNG of a node" },
+    { "name": "use_figma", "description": "Run Plugin API code (write mode only)" }
+  ],
+  "compatibility": { "platforms": ["darwin"] }
+}

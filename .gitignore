@@ -1,0 +1,9 @@
+.DS_Store
+
+# Build output and dependencies for the source tree
+# (FigmaBridge.app ships its own node_modules, so that copy stays tracked)
+/source/**/node_modules/
+/source/**/.build/
+/source/bridge/app/build/
+/source/bridge/dist/
+/source/**/logs/
