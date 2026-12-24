@@ -101,6 +101,10 @@ node --test test/diagram.test.ts
 
 The end-to-end tests need the daemon running with the plugin connected. The [developer notes](source/bridge/README.md) cover those, the design and the known limits.
 
+## License
+
+[MIT](LICENSE). The dependencies bundled inside `FigmaBridge.app` keep their own licenses.
+
 ---
 
 Figma Bridge is a personal project and is not affiliated with Figma.
