@@ -1,5 +1,7 @@
 # Figma Bridge
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/72pxperinch-figmabridge-tcnqh7?v=0d1aa668933334a1665461df69cf22b9)](https://m8ven.ai/mcp/72pxperinch-figmabridge-tcnqh7?s=readme)
+
 A macOS menu-bar app and Figma plugin that let AI clients such as Claude Code, Claude Desktop, Codex and Cursor work with the file you have open in Figma, over [MCP](https://modelcontextprotocol.io).
 
 It is read-only by default. Editing works only while you have **Write mode** switched on in the menu bar.
